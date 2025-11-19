@@ -44,102 +44,102 @@ ALTER TABLE public.movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies para categories (acesso a todos os usuários autenticados)
-CREATE POLICY "Authenticated users can view categories"
-  ON public.categories FOR SELECT
-  TO authenticated
-  USING (true);
+-- CREATE POLICY "Authenticated users can view categories"
+--   ON public.categories FOR SELECT
+--   TO authenticated
+--   USING (true);
 
-CREATE POLICY "Authenticated users can insert categories"
-  ON public.categories FOR INSERT
-  TO authenticated
-  WITH CHECK (true);
+-- CREATE POLICY "Authenticated users can insert categories"
+--   ON public.categories FOR INSERT
+--   TO authenticated
+--   WITH CHECK (true);
 
-CREATE POLICY "Authenticated users can update categories"
-  ON public.categories FOR UPDATE
-  TO authenticated
-  USING (true);
+-- CREATE POLICY "Authenticated users can update categories"
+--   ON public.categories FOR UPDATE
+--   TO authenticated
+--   USING (true);
 
-CREATE POLICY "Authenticated users can delete categories"
-  ON public.categories FOR DELETE
-  TO authenticated
-  USING (true);
+-- CREATE POLICY "Authenticated users can delete categories"
+--   ON public.categories FOR DELETE
+--   TO authenticated
+--   USING (true);
 
--- RLS Policies para products (usuários só veem seus próprios produtos)
-CREATE POLICY "Users can view own products"
-  ON public.products FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- -- RLS Policies para products (usuários só veem seus próprios produtos)
+-- CREATE POLICY "Users can view own products"
+--   ON public.products FOR SELECT
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can insert own products"
-  ON public.products FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+-- CREATE POLICY "Users can insert own products"
+--   ON public.products FOR INSERT
+--   TO authenticated
+--   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY "Users can update own products"
-  ON public.products FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- CREATE POLICY "Users can update own products"
+--   ON public.products FOR UPDATE
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can delete own products"
-  ON public.products FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- CREATE POLICY "Users can delete own products"
+--   ON public.products FOR DELETE
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
--- RLS Policies para movements (usuários só veem suas próprias movimentações)
-CREATE POLICY "Users can view own movements"
-  ON public.movements FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- -- RLS Policies para movements (usuários só veem suas próprias movimentações)
+-- CREATE POLICY "Users can view own movements"
+--   ON public.movements FOR SELECT
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can insert own movements"
-  ON public.movements FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+-- CREATE POLICY "Users can insert own movements"
+--   ON public.movements FOR INSERT
+--   TO authenticated
+--   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY "Users can update own movements"
-  ON public.movements FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- CREATE POLICY "Users can update own movements"
+--   ON public.movements FOR UPDATE
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can delete own movements"
-  ON public.movements FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id);
+-- CREATE POLICY "Users can delete own movements"
+--   ON public.movements FOR DELETE
+--   TO authenticated
+--   USING (auth.uid() = user_id);
 
--- RLS Policies para profiles
-CREATE POLICY "Users can view own profile"
-  ON public.profiles FOR SELECT
-  TO authenticated
-  USING (auth.uid() = id);
+-- -- RLS Policies para profiles
+-- CREATE POLICY "Users can view own profile"
+--   ON public.profiles FOR SELECT
+--   TO authenticated
+--   USING (auth.uid() = id);
 
-CREATE POLICY "Users can update own profile"
-  ON public.profiles FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = id);
+-- CREATE POLICY "Users can update own profile"
+--   ON public.profiles FOR UPDATE
+--   TO authenticated
+--   USING (auth.uid() = id);
 
--- Função para criar perfil automaticamente ao registrar
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-  INSERT INTO public.profiles (id, email, full_name)
-  VALUES (
-    NEW.id,
-    NEW.email,
-    COALESCE(NEW.raw_user_meta_data->>'full_name', '')
-  );
-  RETURN NEW;
-END;
-$$;
+-- -- Função para criar perfil automaticamente ao registrar
+-- CREATE OR REPLACE FUNCTION public.handle_new_user()
+-- RETURNS TRIGGER
+-- LANGUAGE plpgsql
+-- SECURITY DEFINER
+-- SET search_path = public
+-- AS $$
+-- BEGIN
+--   INSERT INTO public.profiles (id, email, full_name)
+--   VALUES (
+--     NEW.id,
+--     NEW.email,
+--     COALESCE(NEW.raw_user_meta_data->>'full_name', '')
+--   );
+--   RETURN NEW;
+-- END;
+-- $$;
 
--- Trigger para criar perfil ao registrar
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_new_user();
+-- -- Trigger para criar perfil ao registrar
+-- CREATE TRIGGER on_auth_user_created
+--   AFTER INSERT ON auth.users
+--   FOR EACH ROW
+--   EXECUTE FUNCTION public.handle_new_user();
 
 -- Inserir algumas categorias padrão
 INSERT INTO public.categories (name) VALUES
